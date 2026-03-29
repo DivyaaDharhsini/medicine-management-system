@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Medicines</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .box {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 6px 0;
+      display: block;
+    }
+
+    button {
+      width: 95%;
+      padding: 10px;
+      margin-top: 5px;
+      background: green;
+      color: white;
+      border: none;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+
+  <h2>💊 Medicines</h2>
+
+  <input id="med_id" placeholder="Medicine ID">
+  <input id="name" placeholder="Name">
+  <input id="type" placeholder="Type">
+  <input id="price" placeholder="Price">
+
+  <button onclick="addMedicine()">Add Medicine</button>
+  <button onclick="getMedicines()">Show Medicines</button>
+
+  <ul id="med_list"></ul>
+
+  <a href="index.html">⬅ Back</a>
+
+</div>
+
+<script>
+function addMedicine() {
+  const med_id = document.getElementById("med_id").value;
+  const name = document.getElementById("name").value;
+  const type = document.getElementById("type").value;
+  const price = document.getElementById("price").value;
+
+  fetch("http://localhost:3000/addMedicine", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ med_id, name, type, price })
+  })
+  .then(res => res.text())
+  .then(alert);
+}
+
+function getMedicines() {
+  fetch("http://localhost:3000/medicines")
+    .then(res => res.json())
+    .then(data => {
+      const list = document.getElementById("med_list");
+      list.innerHTML = "";
+
+      data.forEach(m => {
+        list.innerHTML += `<li>${m.name} - ₹${m.price}</li>`;
+      });
+    });
+}
+</script>
+
+</body>
+</html>
