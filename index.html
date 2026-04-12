@@ -1,39 +1,160 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Medicine System</title>
-  <style>
-    body {
-      font-family: Arial;
-      background: linear-gradient(to right, #74ebd5, #ACB6E5);
-      text-align: center;
-      padding-top: 100px;
-    }
-    .box {
-      background: white;
-      padding: 30px;
-      width: 300px;
-      margin: auto;
-      border-radius: 15px;
-    }
-    a {
-      display: block;
-      margin: 10px;
-      padding: 10px;
-      background: green;
-      color: white;
-      text-decoration: none;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Reminder & Pharmacy System</title>
+  <link rel="stylesheet" href="app.css">
 </head>
-
 <body>
-<div class="box">
-  <h2>💊 Medicine System</h2>
-  <a href="users.html">Users</a>
-  <a href="medicines.html">Medicines</a>
-<a href="prescriptions.html">Prescriptions</a>
-<a href="dashboard.html">Database View</a>
-</div>
+  <section class="login-screen" id="loginScreen">
+    <form class="login-box" id="loginForm">
+      <h1>Medicine Reminder & Pharmacy System</h1>
+      <p>Sign in to continue.</p>
+      <label>Role
+        <select name="role" required>
+          <option value="admin">Admin</option>
+          <option value="user">User</option>
+        </select>
+      </label>
+      <label>Username <input name="username" required placeholder="admin"></label>
+      <label>Password <input name="password" type="password" required placeholder="admin123"></label>
+      <button type="submit">Login</button>
+      <p class="login-help">Admin: admin / admin123 | User: user / user123</p>
+    </form>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+  <header class="topbar">
+    <div class="brand">Medicine Reminder & Pharmacy System</div>
+    <nav class="nav" aria-label="Main">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#users">Users</a>
+      <a href="#medicines">Medicines</a>
+      <a href="#prescriptions">Prescriptions</a>
+      <a href="#reminders">Reminders</a>
+      <a href="#pharmacies">Pharmacies</a>
+      <a href="#stock">Stock</a>
+    </nav>
+    <div class="session">
+      <span id="sessionName"></span>
+      <button type="button" id="logoutButton">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="dashboard">
+      <h1>Track prescriptions, reminders, pharmacies, and medicine stock in one DBMS app.</h1>
+      <p>Keep patient schedules, doctor prescriptions, and pharmacy availability ready for quick updates.</p>
+    </section>
+
+    <section class="stats" aria-label="Database summary">
+      <div class="stat"><strong data-stat="users">0</strong><span>Users</span></div>
+      <div class="stat"><strong data-stat="medicines">0</strong><span>Medicines</span></div>
+      <div class="stat"><strong data-stat="prescriptions">0</strong><span>Prescriptions</span></div>
+      <div class="stat"><strong data-stat="reminders">0</strong><span>Reminders</span></div>
+      <div class="stat"><strong data-stat="pharmacies">0</strong><span>Pharmacies</span></div>
+      <div class="stat"><strong data-stat="stockUnits">0</strong><span>Stock Units</span></div>
+    </section>
+
+    <p id="message" class="message" role="status"></p>
+
+    <section class="section" id="users">
+      <div class="section-heading"><div><h2>User Module</h2><p>Store patient profile details used by prescriptions and reminders.</p></div></div>
+      <div class="module-grid">
+        <form class="surface form-grid" id="userForm">
+          <h3>Add User</h3>
+          <label>User ID <input name="user_id" type="number" placeholder="Optional"></label>
+          <label>Name <input name="name" required placeholder="Divyaa"></label>
+          <label>Age <input name="age" type="number" min="1" placeholder="19"></label>
+          <label>Gender <input name="gender" placeholder="Female"></label>
+          <label>Phone <input name="phone" placeholder="9876543210"></label>
+          <button type="submit">Save User</button>
+        </form>
+        <div class="surface table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th class="admin-only">Actions</th></tr></thead><tbody id="usersRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="medicines">
+      <div class="section-heading"><div><h2>Medicine Module</h2><p>Maintain medicine type and price records.</p></div></div>
+      <div class="module-grid">
+        <form class="surface form-grid" id="medicineForm">
+          <h3>Add Medicine</h3>
+          <label>Medicine ID <input name="med_id" type="number" placeholder="Optional"></label>
+          <label>Name <input name="name" required placeholder="Paracetamol"></label>
+          <label>Type <input name="type" placeholder="Tablet"></label>
+          <label>Price <input name="price" type="number" min="0" step="0.01" placeholder="25"></label>
+          <button type="submit">Save Medicine</button>
+        </form>
+        <div class="surface table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Price</th><th class="admin-only">Actions</th></tr></thead><tbody id="medicinesRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="prescriptions">
+      <div class="section-heading"><div><h2>Prescription Module</h2><p>Connect users with prescribed medicines through PRESCRIPTION_MED.</p></div></div>
+      <div class="module-grid">
+        <form class="surface form-grid" id="prescriptionForm">
+          <h3>Add Prescription</h3>
+          <label>Prescription ID <input name="pres_id" type="number" placeholder="Optional"></label>
+          <label>User ID <input name="user_id" type="number" required placeholder="Existing user ID"></label>
+          <label>Doctor Name <input name="doctor_name" placeholder="Dr. Meera"></label>
+          <label>Date <input name="date" type="date"></label>
+          <label>Medicine ID <input name="med_id" type="number" required placeholder="Existing medicine ID"></label>
+          <label>Dosage <input name="dosage" required placeholder="1 tablet after breakfast"></label>
+          <button type="submit">Save Prescription</button>
+        </form>
+        <div class="surface table-wrap"><table><thead><tr><th>ID</th><th>User</th><th>Doctor</th><th>Date</th><th>Medicines</th><th class="admin-only">Actions</th></tr></thead><tbody id="prescriptionsRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="reminders">
+      <div class="section-heading"><div><h2>Reminder Module</h2><p>Schedule medicine intake alerts with time and dosage.</p></div></div>
+      <div class="module-grid">
+        <form class="surface form-grid" id="reminderForm">
+          <h3>Add Reminder</h3>
+          <label>Reminder ID <input name="reminder_id" type="number" placeholder="Optional"></label>
+          <label>User ID <input name="user_id" type="number" required placeholder="Existing user ID"></label>
+          <label>Medicine ID <input name="med_id" type="number" required placeholder="Existing medicine ID"></label>
+          <label>Time <input name="time" type="time" required></label>
+          <label>Dosage <input name="dosage" required placeholder="5 ml before sleep"></label>
+          <button type="submit">Save Reminder</button>
+        </form>
+        <div class="surface table-wrap"><table><thead><tr><th>ID</th><th>User</th><th>Medicine</th><th>Time</th><th>Dosage</th><th class="admin-only">Actions</th></tr></thead><tbody id="remindersRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="pharmacies">
+      <div class="section-heading"><div><h2>Pharmacy Module</h2><p>Register pharmacy branches and locations.</p></div></div>
+      <div class="module-grid">
+        <form class="surface form-grid" id="pharmacyForm">
+          <h3>Add Pharmacy</h3>
+          <label>Pharmacy ID <input name="pharmacy_id" type="number" placeholder="Optional"></label>
+          <label>Name <input name="name" required placeholder="HealthPlus Pharmacy"></label>
+          <label>Location <input name="location" required placeholder="Vellore"></label>
+          <button type="submit">Save Pharmacy</button>
+        </form>
+        <div class="surface table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Location</th><th class="admin-only">Actions</th></tr></thead><tbody id="pharmaciesRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="stock">
+      <div class="section-heading"><div><h2>Stock Module</h2><p>Track medicine quantity available at each pharmacy.</p></div></div>
+      <div class="module-grid">
+        <form class="surface form-grid" id="stockForm">
+          <h3>Add Stock</h3>
+          <label>Stock ID <input name="stock_id" type="number" placeholder="Optional"></label>
+          <label>Pharmacy ID <input name="pharmacy_id" type="number" required placeholder="Existing pharmacy ID"></label>
+          <label>Medicine ID <input name="med_id" type="number" required placeholder="Existing medicine ID"></label>
+          <label>Quantity <input name="quantity" type="number" min="0" required placeholder="50"></label>
+          <button type="submit">Save Stock</button>
+        </form>
+        <div class="surface table-wrap"><table><thead><tr><th>ID</th><th>Pharmacy</th><th>Location</th><th>Medicine</th><th>Quantity</th><th class="admin-only">Actions</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">DBMS DA1 | Medicine Reminder & Pharmacy Management System | 24BCE5516</footer>
+  </div>
+  <script src="app.js"></script>
 </body>
 </html>
